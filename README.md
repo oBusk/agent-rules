@@ -63,9 +63,7 @@ Add it once to the claude.ai account:
 
 1. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins) and select
    **Add** > **Add marketplace**.
-2. Enter `oBusk/claude-config` and add the `obusk-config` plugin. While this repo is
-   private, claude.ai also needs the GitHub account connected and the Claude GitHub App given
-   access to the repo.
+2. Enter `oBusk/claude-config` and add the `obusk-config` plugin.
 
 **Check:** in a new cloud session, `/context` lists `~/.claude/CLAUDE.md` under Memory files.
 
