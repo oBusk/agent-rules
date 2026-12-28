@@ -53,7 +53,7 @@ terminal.
 
 ## Set up cloud sessions
 
-Cloud sessions can't read `~/.claude` on my machines. The `global-instructions` plugin has a
+Cloud sessions can't read `~/.claude` on my machines. The `obusk-config` plugin has a
 `SessionStart` hook that copies `CLAUDE.md` to `~/.claude/CLAUDE.md` in the cloud, unless
 that file already exists. Local machines keep using the import: the hook does nothing there.
 
@@ -63,7 +63,7 @@ Add it once to the claude.ai account:
 
 1. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins) and select
    **Add** > **Add marketplace**.
-2. Enter `oBusk/claude-config` and add the `global-instructions` plugin. While this repo is
+2. Enter `oBusk/claude-config` and add the `obusk-config` plugin. While this repo is
    private, claude.ai also needs the GitHub account connected and the Claude GitHub App given
    access to the repo.
 
