@@ -33,6 +33,8 @@ When I ask for commits, make each one a single logical change, with moves separa
 
 When I start a workflow that ends in commits, like `/implement`, that counts as asking.
 
+In a cloud session (`CLAUDE_CODE_REMOTE=true`), the VM and any unpushed work can disappear. Commit as you go and push to the session's own branch. I review the pushed diff there instead.
+
 ## Guiding me through a procedure
 
 When I perform the steps and one step's output affects the next, start with a one-line-per-step outline. Then give one step at a time, with what I should see, and wait for my result. Otherwise, give me everything at once.
