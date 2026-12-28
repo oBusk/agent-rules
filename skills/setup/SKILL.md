@@ -16,11 +16,11 @@ on Windows.
 
 ### 1. The rules are installed
 
-The plugin's `SessionStart` hook copies its `CLAUDE.md` to `~/.claude/rules/obusk-config.md`.
-Both files should be identical:
+The plugin's `SessionStart` hook copies its `obusk-config.md` to `~/.claude/rules/`. Both files
+should be identical:
 
 ```bash
-cmp "${CLAUDE_PLUGIN_ROOT}/CLAUDE.md" ~/.claude/rules/obusk-config.md
+cmp "${CLAUDE_PLUGIN_ROOT}/obusk-config.md" ~/.claude/rules/obusk-config.md
 ```
 
 If they aren't, the hook hasn't run with this version of the plugin. The fix is a new
@@ -32,14 +32,15 @@ copying the file by hand.
 `~/.claude/CLAUDE.md` is for rules that only apply to this machine. It's fine if it doesn't
 exist. Look for what would load the shared rules a second time:
 
-- an `@` import of this repo's `CLAUDE.md`, usually a path ending in
-  `claude-config/CLAUDE.md`. Read the imported file to be sure.
+- an `@` import of the rules from a clone of this repo. The file used to be called `CLAUDE.md`,
+  so the path usually ends in `claude-config/CLAUDE.md`. Read the imported file to be sure. If
+  it no longer exists, the import is a leftover too.
 - a pasted copy of the rules, whole or in part, possibly an older version.
 
 **Fix:** remove only the import or the copy, and keep everything else as it is. If a pasted
-part differs from the plugin's `CLAUDE.md`, show me the difference first, since it may be a
-change I want to keep. Don't remove anything while check 1 fails, or this machine ends up
-without the rules. If nothing is left, delete the file.
+part differs from the plugin's `obusk-config.md`, show me the difference first, since it may
+be a change I want to keep. Don't remove anything while check 1 fails, or this machine ends
+up without the rules. If nothing is left, delete the file.
 
 ### 3. Git fails instead of hanging
 

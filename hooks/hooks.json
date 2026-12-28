@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "mkdir -p ~/.claude/rules && cp -f \"${CLAUDE_PLUGIN_ROOT}/CLAUDE.md\" ~/.claude/rules/obusk-config.md"
+            "command": "mkdir -p ~/.claude/rules && cp -f \"${CLAUDE_PLUGIN_ROOT}/obusk-config.md\" ~/.claude/rules/"
           }
         ]
       }
