@@ -1,0 +1,5 @@
+{
+  "name": "obusk-config",
+  "description": "Puts my global CLAUDE.md into Claude Code cloud sessions.",
+  "author": { "name": "Oscar Busk" }
+}

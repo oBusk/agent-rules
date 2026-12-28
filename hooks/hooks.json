@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = true ] && [ ! -e ~/.claude/CLAUDE.md ]; then mkdir -p ~/.claude && cp \"${CLAUDE_PLUGIN_ROOT}/CLAUDE.md\" ~/.claude/CLAUDE.md; fi"
+          }
+        ]
+      }
+    ]
+  }
+}

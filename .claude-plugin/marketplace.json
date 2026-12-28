@@ -1,0 +1,11 @@
+{
+  "name": "obusk-claude-config",
+  "description": "My Claude Code configuration.",
+  "owner": { "name": "Oscar Busk" },
+  "plugins": [
+    {
+      "name": "obusk-config",
+      "source": "./"
+    }
+  ]
+}
