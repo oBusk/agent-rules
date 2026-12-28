@@ -1,0 +1,84 @@
+---
+name: setup
+description: Check that my global rules and the git settings they rely on are in place, and fix what's missing.
+disable-model-invocation: true
+---
+
+# Set up obusk-config
+
+Run every check that applies, report the results, and wait for my OK before you change
+anything. If `CLAUDE_CODE_REMOTE` is `true`, this is a cloud session: only check 1 applies.
+
+`~` is the home folder as Bash sees it (`$HOME`). Run the commands in Bash, which is Git Bash
+on Windows.
+
+## Checks
+
+### 1. The rules are installed
+
+The plugin's `SessionStart` hook copies its `CLAUDE.md` to `~/.claude/rules/obusk-config.md`.
+Both files should be identical:
+
+```bash
+cmp "${CLAUDE_PLUGIN_ROOT}/CLAUDE.md" ~/.claude/rules/obusk-config.md
+```
+
+If they aren't, the hook hasn't run with this version of the plugin. The fix is a new
+session. If the check fails there too, the hook itself is failing: look into that instead of
+copying the file by hand.
+
+### 2. The rules load only once
+
+`~/.claude/CLAUDE.md` is for rules that only apply to this machine. It's fine if it doesn't
+exist. Look for what would load the shared rules a second time:
+
+- an `@` import of this repo's `CLAUDE.md`, usually a path ending in
+  `claude-config/CLAUDE.md`. Read the imported file to be sure.
+- a pasted copy of the rules, whole or in part, possibly an older version.
+
+**Fix:** remove only the import or the copy, and keep everything else as it is. If a pasted
+part differs from the plugin's `CLAUDE.md`, show me the difference first, since it may be a
+change I want to keep. Don't remove anything while check 1 fails, or this machine ends up
+without the rules. If nothing is left, delete the file.
+
+### 3. Git fails instead of hanging
+
+Commits are SSH-signed with a key that has a passphrase. Without the key in the SSH agent,
+git asks for the passphrase and waits, and in Claude's shell nobody sees the question. Two
+variables send the question to a program that always refuses, so git fails at once.
+
+`~/.claude/settings.json` should have both under `env`:
+
+- `SSH_ASKPASS_REQUIRE` is `force`.
+- `SSH_ASKPASS` is the full path to a `false` program that exists on this machine. Find it
+  with `bash -c 'type -P false'`. On Windows, use the output of `cygpath -m "$(type -P false).exe"`,
+  for example `C:/Program Files/Git/usr/bin/false.exe`.
+
+**Fix:** add or correct only these two values. Edit the text in place, so that all other
+settings and the formatting stay the same. Afterwards, check that the file is still valid
+JSON. The change takes effect in new sessions.
+
+### 4. Commits are signed
+
+Report only. Never open a private key. Running `ssh-add` and typing the passphrase is up to
+me, in a normal terminal.
+
+- `git config --global --get-regexp '^(gpg\.|commit\.gpgsign|user\.signingkey)'` shows
+  `gpg.format` as `ssh`, `commit.gpgsign` as `true`, and a `user.signingkey`.
+- A signed commit without an agent fails within seconds. Try it in a temporary repo, with the
+  values that `settings.json` has or will get after the fix, and give the command a timeout
+  of 20 seconds. Remove the repo afterwards.
+
+  ```bash
+  SSH_AUTH_SOCK=/nonexistent SSH_ASKPASS_REQUIRE=force SSH_ASKPASS="<path to false>" \
+    git commit --allow-empty -m test </dev/null
+  ```
+
+  An error about the passphrase or the agent is the right result. A timeout is wrong. If the
+  commit succeeds, the key has no passphrase, or the agent was still reached: say so.
+
+## Report
+
+One line per check: OK, or what is wrong and the exact change you suggest. If something can be
+fixed, ask once for all fixes. After fixing, run the affected checks again and report the
+result. If everything is OK, say so and stop.
