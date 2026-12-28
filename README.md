@@ -6,15 +6,17 @@ of every session, on my machines and in the cloud.
 
 `~/.claude/CLAUDE.md` isn't touched. Use it for rules that only apply to one machine.
 
-The plugin is meant for my own use, since it installs my personal rules.
+**Don't install this plugin unless you're me.** It writes my personal rules to your
+`~/.claude/rules/` at the start of every session, including any changes I push later. Among
+other things, they tell Claude to push without asking in cloud sessions, and to skip commit
+signing when no SSH key is loaded. If you like some of the rules, copy those parts into your
+own `~/.claude/CLAUDE.md` instead.
 
 ## Set up
 
 1. Add the plugin once to the claude.ai account. Open
    [claude.ai/customize/plugins](https://claude.ai/customize/plugins), select **Add** >
-   **Add marketplace**, enter `oBusk/claude-config` and add the `obusk-config` plugin. While
-   this repo is private, claude.ai also needs the GitHub account connected and the Claude
-   GitHub App given access to the repo.
+   **Add marketplace**, enter `oBusk/claude-config` and add the `obusk-config` plugin.
 2. On each machine, start a new session and run `/obusk-config:setup`. It checks that the
    rules are installed and load only once, and that git fails instead of hanging when no SSH
    key is loaded. It asks before it changes anything.
