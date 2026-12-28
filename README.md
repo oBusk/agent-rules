@@ -1,7 +1,8 @@
 # claude-config
 
 My global instructions for Claude Code. `CLAUDE.md` here is the only copy of the shared
-rules. Each machine imports it, and adds what only applies to that machine.
+rules. Each machine imports it, and adds what only applies to that machine. Cloud sessions
+get a copy from the plugin in this repo.
 
 ## Set up a machine
 
@@ -50,7 +51,24 @@ output of `which false`.
 Claude can't load the key, since that needs the passphrase. Run `ssh-add` in a normal
 terminal.
 
+## Set up cloud sessions
+
+Cloud sessions can't read `~/.claude` on my machines. The `global-instructions` plugin has a
+`SessionStart` hook that copies `CLAUDE.md` to `~/.claude/CLAUDE.md` in the cloud, unless
+that file already exists. Local machines keep using the import: the hook does nothing there.
+
+The plugin is meant for my own use, since it installs my personal rules.
+
+Add it once to the claude.ai account:
+
+1. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins) and select
+   **Add** > **Add marketplace**.
+2. Enter `oBusk/claude-config` and add the `global-instructions` plugin.
+
+**Check:** in a new cloud session, `/context` lists `~/.claude/CLAUDE.md` under Memory files.
+
 ## Change a rule
 
-Edit `CLAUDE.md` here, commit and push. Run `git pull` on the other machines. New sessions
-use the new version.
+Edit `CLAUDE.md` here, commit and push. Run `git pull` on the other machines. For
+cloud sessions, update the marketplace on claude.ai if it doesn't sync automatically. New
+sessions use the new version.

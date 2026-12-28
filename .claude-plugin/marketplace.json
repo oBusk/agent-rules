@@ -1,0 +1,11 @@
+{
+  "name": "claude-config",
+  "description": "My Claude Code configuration.",
+  "owner": { "name": "Oscar Busk" },
+  "plugins": [
+    {
+      "name": "global-instructions",
+      "source": "./"
+    }
+  ]
+}
