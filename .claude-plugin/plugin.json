@@ -1,5 +1,5 @@
 {
   "name": "obusk-config",
-  "description": "Puts my global CLAUDE.md into Claude Code cloud sessions.",
+  "description": "Installs my global Claude Code rules on my machines and in cloud sessions.",
   "author": { "name": "Oscar Busk" }
 }

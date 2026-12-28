@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = true ] && [ ! -e ~/.claude/CLAUDE.md ]; then mkdir -p ~/.claude && cp \"${CLAUDE_PLUGIN_ROOT}/CLAUDE.md\" ~/.claude/CLAUDE.md; fi"
+            "command": "mkdir -p ~/.claude/rules && cp -f \"${CLAUDE_PLUGIN_ROOT}/CLAUDE.md\" ~/.claude/rules/obusk-config.md"
           }
         ]
       }
