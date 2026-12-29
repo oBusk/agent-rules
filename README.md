@@ -32,3 +32,7 @@ doesn't sync automatically. New sessions use the new version once the plugin has
 ## Remove the plugin
 
 `~/.claude/rules/obusk-config.md` stays behind and keeps loading. Delete it by hand.
+
+## License
+
+[MIT-0](LICENSE). Copy, change and reuse anything here, no attribution needed.
