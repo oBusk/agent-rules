@@ -1,6 +1,6 @@
 # claude-config
 
-My global instructions for Claude Code. `obusk-config.md` here is the only copy I edit. The
+My global instructions for Claude Code. `rules/AGENTS.md` here is the only copy I edit. The
 `obusk-config` plugin in this repo copies it to `~/.claude/rules/obusk-config.md` at the start
 of every session, on my machines and in the cloud.
 
@@ -26,7 +26,7 @@ files.
 
 ## Change a rule
 
-Edit `obusk-config.md` here, commit and push. Update the marketplace on claude.ai if it
+Edit `rules/AGENTS.md` here, commit and push. Update the marketplace on claude.ai if it
 doesn't sync automatically. New sessions use the new version once the plugin has synced.
 
 ## Remove the plugin

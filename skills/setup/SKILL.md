@@ -16,11 +16,11 @@ on Windows.
 
 ### 1. The rules are installed
 
-The plugin's `SessionStart` hook copies its `obusk-config.md` to `~/.claude/rules/`. Both files
+The plugin's `SessionStart` hook copies its `rules/AGENTS.md` to `~/.claude/rules/obusk-config.md`. Both files
 should be identical:
 
 ```bash
-cmp "${CLAUDE_PLUGIN_ROOT}/obusk-config.md" ~/.claude/rules/obusk-config.md
+cmp "${CLAUDE_PLUGIN_ROOT}/rules/AGENTS.md" ~/.claude/rules/obusk-config.md
 ```
 
 If they aren't, the hook hasn't run with this version of the plugin. The fix is a new
@@ -38,7 +38,7 @@ exist. Look for what would load the shared rules a second time:
 - a pasted copy of the rules, whole or in part, possibly an older version.
 
 **Fix:** remove only the import or the copy, and keep everything else as it is. If a pasted
-part differs from the plugin's `obusk-config.md`, show me the difference first, since it may
+part differs from the plugin's `rules/AGENTS.md`, show me the difference first, since it may
 be a change I want to keep. Don't remove anything while check 1 fails, or this machine ends
 up without the rules. If nothing is left, delete the file.
 
