@@ -89,15 +89,17 @@ variables send the question to a program that always refuses, so git fails at on
   settings and the formatting stay the same. Afterwards, check that the file is still valid
   JSON. The change takes effect in new sessions.
 
-- **Antigravity (local):** Antigravity does not read `~/.claude/settings.json`. Check whether
-  both variables are already set in the shell or OS environment:
+- **Antigravity (local):** Antigravity does not read `~/.claude/settings.json` and has no
+  agent-scoped `env` config. **Never set or offer to set `SSH_ASKPASS_REQUIRE=force` or
+  `SSH_ASKPASS` globally** in OS/User environment variables or a general shell profile —
+  `force` overrides interactive terminals too and breaks `ssh-add` in normal shells.
 
-  ```bash
-  printenv SSH_ASKPASS_REQUIRE SSH_ASKPASS
-  ```
-
-  If either is missing or wrong, suggest adding them to my shell profile or OS environment
-  rather than editing dotfiles without asking.
+  - Check `printenv SSH_ASKPASS_REQUIRE SSH_ASKPASS` only to catch accidental global setup:
+    if `SSH_ASKPASS_REQUIRE` is `force` in the OS/User environment or shell profile (not
+    from an `agy`-only wrapper), flag it so I can remove it.
+  - Otherwise report OK (skip): rely on `rules/AGENTS.md` checking `ssh-add -l` first, or
+    optionally note that `agy` CLI can be wrapped in a shell function if I want those
+    variables scoped to `agy` only.
 
 ### 4. Commits are signed
 
@@ -106,9 +108,12 @@ Running `ssh-add` and typing the passphrase is up to me, in a normal terminal.
 
 - `git config --global --get-regexp '^(gpg\.|commit\.gpgsign|user\.signingkey)'` shows
   `gpg.format` as `ssh`, `commit.gpgsign` as `true`, and a `user.signingkey`.
-- A signed commit without an agent fails within seconds. Try it in a temporary repo, with the
-  values that the agent has or will get after the fix, and give the command a timeout of
-  20 seconds. Remove the repo afterwards.
+- When `SSH_ASKPASS_REQUIRE` and `SSH_ASKPASS` are configured for the agent (Claude Code, or
+  already present from an `agy`-only wrapper), verify that a signed commit without an agent
+  fails within seconds. Try it in a temporary repo, with the values that the agent has or will
+  get after the fix, and give the command a timeout of 20 seconds. Remove the repo afterwards.
+  For local Antigravity without them, check only the `git config --global` signing settings
+  above and skip the test commit.
 
   ```bash
   SSH_AUTH_SOCK=/nonexistent SSH_ASKPASS_REQUIRE=force SSH_ASKPASS="<path to false>" \

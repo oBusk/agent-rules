@@ -50,8 +50,7 @@ applies rule changes on the next turn without reinstalling:
 }
 ```
 
-Then run `/setup` to verify the rules load only once and check git signing and `SSH_ASKPASS`
-settings.
+Then run `/obusk-rules:setup` to verify the rules load only once and check git signing.
 
 #### Cloud (Remote Agents)
 
