@@ -1,10 +1,10 @@
 {
-  "name": "obusk-claude-config",
-  "description": "My Claude Code configuration.",
+  "name": "obusk-rules",
+  "description": "My global agent rules.",
   "owner": { "name": "Oscar Busk" },
   "plugins": [
     {
-      "name": "obusk-config",
+      "name": "obusk-rules",
       "source": "./"
     }
   ]
