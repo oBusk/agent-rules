@@ -4,7 +4,7 @@ description: Check that my global rules and the git settings they rely on are in
 disable-model-invocation: true
 ---
 
-# Set up obusk-config
+# Set up obusk-rules
 
 Detect the agent and environment first:
 
@@ -24,10 +24,10 @@ on Windows.
 ### 1. The rules are installed
 
 - **Claude Code:** the plugin's `SessionStart` hook copies its `rules/AGENTS.md` to
-  `~/.claude/rules/obusk-config.md`. Both files should be identical:
+  `~/.claude/rules/obusk-rules.md`. Both files should be identical:
 
   ```bash
-  cmp "${CLAUDE_PLUGIN_ROOT}/rules/AGENTS.md" ~/.claude/rules/obusk-config.md
+  cmp "${CLAUDE_PLUGIN_ROOT}/rules/AGENTS.md" ~/.claude/rules/obusk-rules.md
   ```
 
   If they aren't, the hook hasn't run with this version of the plugin. The fix is a new
@@ -35,10 +35,10 @@ on Windows.
   copying the file by hand.
 
 - **Antigravity (local):** the plugin loads `rules/AGENTS.md` natively when installed. Check
-  that either `~/.gemini/config/plugins/obusk-config/rules/AGENTS.md` exists, or a local clone
+  that either `~/.gemini/config/plugins/obusk-rules/rules/AGENTS.md` exists, or a local clone
   is registered in `~/.gemini/config/plugins.json` (or `~/.gemini/config/rules.json`). If
   neither is found, report it and suggest running
-  `agy plugin install https://github.com/oBusk/claude-config` or adding the clone path to
+  `agy plugin install https://github.com/oBusk/agent-rules` or adding the clone path to
   `~/.gemini/config/plugins.json`.
 
 - **Antigravity (cloud):** check that `~/.gemini/AGENTS.md` exists and is non-empty (and
@@ -47,16 +47,22 @@ on Windows.
 
 ### 2. The rules load only once
 
-- **Claude Code:** `~/.claude/CLAUDE.md` is for rules that only apply to this machine. It's
-  fine if it doesn't exist. Look for what would load the shared rules a second time:
+- **Claude Code:** check that the old `~/.claude/rules/obusk-config.md` is not present
+  alongside `~/.claude/rules/obusk-rules.md`; if it is, remove it and make sure the old
+  `obusk-config` plugin is uninstalled.
 
-  - an `@` import of the rules from a clone of this repo. The file used to be called
-    `CLAUDE.md` and then `obusk-config.md`, so the path may end in `claude-config/CLAUDE.md`
-    or `claude-config/obusk-config.md` (or `claude-config/rules/AGENTS.md`). Read the imported
+  `~/.claude/CLAUDE.md` is for rules that only apply to this machine. It's fine if it doesn't
+  exist. Look for what would load the shared rules a second time:
+
+  - an `@` import of the rules from a clone of this repo. The path may reference the current
+    repo (`agent-rules/rules/AGENTS.md`) or historical names (`claude-config/CLAUDE.md`,
+    `claude-config/obusk-config.md`, or `claude-config/rules/AGENTS.md`). Read the imported
     file to be sure. If it no longer exists, the import is a leftover too.
   - a pasted copy of the rules, whole or in part, possibly an older version.
 
-- **Antigravity (local):** check `~/.gemini/AGENTS.md`, `~/.gemini/GEMINI.md`,
+- **Antigravity (local):** check that an older `~/.gemini/config/plugins/obusk-config` plugin
+  isn't installed alongside `obusk-rules`; if it is, uninstall it with
+  `agy plugin uninstall obusk-config`. Also check `~/.gemini/AGENTS.md`, `~/.gemini/GEMINI.md`,
   `~/.gemini/config/AGENTS.md`, `~/.gemini/config/GEMINI.md`, and `~/.gemini/config/rules/*.md`
   for duplicate imports (`@[...]` or `@...`) referencing a clone of this repo, or pasted copies
   of the shared rules. Preserve any machine-only rules.
