@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "obusk-config",
+  "displayName": "oBusk Config",
+  "description": "Installs my global agent rules locally and in cloud sessions.",
+  "author": {
+    "name": "Oscar Busk"
+  },
+  "homepage": "https://github.com/oBusk/claude-config",
+  "repository": "https://github.com/oBusk/claude-config",
+  "license": "MIT-0"
+}

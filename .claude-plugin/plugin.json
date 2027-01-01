@@ -1,6 +1,6 @@
 {
   "name": "obusk-config",
-  "description": "Installs my global Claude Code rules on my machines and in cloud sessions.",
+  "description": "Installs my global agent rules on my machines and in cloud sessions.",
   "author": { "name": "Oscar Busk" },
   "license": "MIT-0"
 }

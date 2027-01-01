@@ -27,7 +27,7 @@ Finish with the decisions you made for me, what you left out and what you couldn
 
 On my machines, I review the diff before it's committed, so leave changes uncommitted until I ask. Loading an SSH key isn't asking. Suggest a split when the work outgrows one commit.
 
-In a cloud session (`CLAUDE_CODE_REMOTE=true`), the VM and any unpushed work can disappear, so commit as you go and push to the session's own branch without asking. I review the pushed diff there.
+In a cloud session (such as Claude Code on the web with `CLAUDE_CODE_REMOTE=true`, or an Antigravity Remote Agent session), the VM and any unpushed work are isolated from my machines, so commit as you go and push to the session's own branch without asking. I review the pushed diff there.
 
 The index is mine: I stage what I've reviewed. Leave it alone unless I ask, and tell me if you rework something that's staged.
 
