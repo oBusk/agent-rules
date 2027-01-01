@@ -6,8 +6,15 @@ disable-model-invocation: true
 
 # Set up obusk-config
 
+Detect the agent and environment first:
+
+- **Claude Code:** `CLAUDE_PLUGIN_ROOT` is set (or running inside Claude Code). It is a cloud
+  session if `CLAUDE_CODE_REMOTE` is `true`.
+- **Antigravity:** running inside Antigravity. It is a cloud session if running inside a Remote
+  Agent VM, otherwise local.
+
 Run every check that applies, report the results, and wait for my OK before you change
-anything. If `CLAUDE_CODE_REMOTE` is `true`, this is a cloud session: only check 1 applies.
+anything. In a cloud session, only check 1 applies.
 
 `~` is the home folder as Bash sees it (`$HOME`). Run the commands in Bash, which is Git Bash
 on Windows.
@@ -16,59 +23,86 @@ on Windows.
 
 ### 1. The rules are installed
 
-The plugin's `SessionStart` hook copies its `obusk-config.md` to `~/.claude/rules/`. Both files
-should be identical:
+- **Claude Code:** the plugin's `SessionStart` hook copies its `rules/AGENTS.md` to
+  `~/.claude/rules/obusk-config.md`. Both files should be identical:
 
-```bash
-cmp "${CLAUDE_PLUGIN_ROOT}/obusk-config.md" ~/.claude/rules/obusk-config.md
-```
+  ```bash
+  cmp "${CLAUDE_PLUGIN_ROOT}/rules/AGENTS.md" ~/.claude/rules/obusk-config.md
+  ```
 
-If they aren't, the hook hasn't run with this version of the plugin. The fix is a new
-session. If the check fails there too, the hook itself is failing: look into that instead of
-copying the file by hand.
+  If they aren't, the hook hasn't run with this version of the plugin. The fix is a new
+  session. If the check fails there too, the hook itself is failing: look into that instead of
+  copying the file by hand.
+
+- **Antigravity (local):** the plugin loads `rules/AGENTS.md` natively when installed. Check
+  that either `~/.gemini/config/plugins/obusk-config/rules/AGENTS.md` exists, or a local clone
+  is registered in `~/.gemini/config/plugins.json` (or `~/.gemini/config/rules.json`). If
+  neither is found, report it and suggest running
+  `agy plugin install https://github.com/oBusk/claude-config` or adding the clone path to
+  `~/.gemini/config/plugins.json`.
+
+- **Antigravity (cloud):** check that `~/.gemini/AGENTS.md` exists and is non-empty (and
+  matches `rules/AGENTS.md` if this repo is attached to the project). If it is missing or
+  outdated, report it and point to the Setup script snippet in `README.md`.
 
 ### 2. The rules load only once
 
-`~/.claude/CLAUDE.md` is for rules that only apply to this machine. It's fine if it doesn't
-exist. Look for what would load the shared rules a second time:
+- **Claude Code:** `~/.claude/CLAUDE.md` is for rules that only apply to this machine. It's
+  fine if it doesn't exist. Look for what would load the shared rules a second time:
 
-- an `@` import of the rules from a clone of this repo. The file used to be called `CLAUDE.md`,
-  so the path usually ends in `claude-config/CLAUDE.md`. Read the imported file to be sure. If
-  it no longer exists, the import is a leftover too.
-- a pasted copy of the rules, whole or in part, possibly an older version.
+  - an `@` import of the rules from a clone of this repo. The file used to be called
+    `CLAUDE.md` and then `obusk-config.md`, so the path may end in `claude-config/CLAUDE.md`
+    or `claude-config/obusk-config.md` (or `claude-config/rules/AGENTS.md`). Read the imported
+    file to be sure. If it no longer exists, the import is a leftover too.
+  - a pasted copy of the rules, whole or in part, possibly an older version.
+
+- **Antigravity (local):** check `~/.gemini/AGENTS.md`, `~/.gemini/GEMINI.md`,
+  `~/.gemini/config/AGENTS.md`, `~/.gemini/config/GEMINI.md`, and `~/.gemini/config/rules/*.md`
+  for duplicate imports (`@[...]` or `@...`) referencing a clone of this repo, or pasted copies
+  of the shared rules. Preserve any machine-only rules.
 
 **Fix:** remove only the import or the copy, and keep everything else as it is. If a pasted
-part differs from the plugin's `obusk-config.md`, show me the difference first, since it may
+part differs from the plugin's `rules/AGENTS.md`, show me the difference first, since it may
 be a change I want to keep. Don't remove anything while check 1 fails, or this machine ends
 up without the rules. If nothing is left, delete the file.
 
 ### 3. Git fails instead of hanging
 
 Commits are SSH-signed with a key that has a passphrase. Without the key in the SSH agent,
-git asks for the passphrase and waits, and in Claude's shell nobody sees the question. Two
-variables send the question to a program that always refuses, so git fails at once.
-
-`~/.claude/settings.json` should have both under `env`:
+git asks for the passphrase and waits, and in the agent's shell nobody sees the question. Two
+variables send the question to a program that always refuses, so git fails at once:
 
 - `SSH_ASKPASS_REQUIRE` is `force`.
 - `SSH_ASKPASS` is the full path to a `false` program that exists on this machine. Find it
   with `bash -c 'type -P false'`. On Windows, use the output of `cygpath -m "$(type -P false).exe"`,
   for example `C:/Program Files/Git/usr/bin/false.exe`.
 
-**Fix:** add or correct only these two values. Edit the text in place, so that all other
-settings and the formatting stay the same. Afterwards, check that the file is still valid
-JSON. The change takes effect in new sessions.
+- **Claude Code:** `~/.claude/settings.json` should have both under `env`.
+
+  **Fix:** add or correct only these two values. Edit the text in place, so that all other
+  settings and the formatting stay the same. Afterwards, check that the file is still valid
+  JSON. The change takes effect in new sessions.
+
+- **Antigravity (local):** Antigravity does not read `~/.claude/settings.json`. Check whether
+  both variables are already set in the shell or OS environment:
+
+  ```bash
+  printenv SSH_ASKPASS_REQUIRE SSH_ASKPASS
+  ```
+
+  If either is missing or wrong, suggest adding them to my shell profile or OS environment
+  rather than editing dotfiles without asking.
 
 ### 4. Commits are signed
 
-Report only. Never open a private key. Running `ssh-add` and typing the passphrase is up to
-me, in a normal terminal.
+Applies to both Claude Code and Antigravity locally. Report only. Never open a private key.
+Running `ssh-add` and typing the passphrase is up to me, in a normal terminal.
 
 - `git config --global --get-regexp '^(gpg\.|commit\.gpgsign|user\.signingkey)'` shows
   `gpg.format` as `ssh`, `commit.gpgsign` as `true`, and a `user.signingkey`.
 - A signed commit without an agent fails within seconds. Try it in a temporary repo, with the
-  values that `settings.json` has or will get after the fix, and give the command a timeout
-  of 20 seconds. Remove the repo afterwards.
+  values that the agent has or will get after the fix, and give the command a timeout of
+  20 seconds. Remove the repo afterwards.
 
   ```bash
   SSH_AUTH_SOCK=/nonexistent SSH_ASKPASS_REQUIRE=force SSH_ASKPASS="<path to false>" \
